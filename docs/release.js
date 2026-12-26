@@ -67,16 +67,15 @@ let checked = 0;
 function refresh() {
   if (lookup && Date.now() - checked < 60000) return lookup;
   checked = Date.now();
-  lookup = github('/releases/latest').catch(() => null).then(release => {
-    document.querySelector('#version').textContent = release?.tag_name || 'Latest release';
+  lookup = github('/releases/tags/v0.3.0').catch(() => null).then(release => {
+    document.querySelector('#version').textContent = 'Windows v0.3.0';
     for (const link of links) {
       const kind = link.dataset.kind;
       const file = release?.assets.find(a => a.state === 'uploaded' && formats[kind][1].test(a.name));
-      link.href = file?.browser_download_url || (kind === 'linux' ? latest + '/download/RustPDF-linux-x64.tar.gz' : latest);
+      if (!file) continue;
+      link.href = file.browser_download_url;
       const size = link.querySelector('small');
-      if (size) size.textContent = file ? (file.size / 1e6).toFixed(2) + ' MB ↓' : 'View latest release ↗';
-      if (!release && kind === 'linux' && size) size.textContent = 'Download ↓';
-      link.hidden = Boolean(release && !file && !['installer','portable'].includes(kind));
+      if (size) size.textContent = (file.size / 1e6).toFixed(2) + ' MB ↓';
     }
   });
   return lookup;
