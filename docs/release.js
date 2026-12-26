@@ -90,12 +90,12 @@ function updateCountdown() {
   if (seconds > 0) {
     proceed.textContent = 'Download available in ' + seconds + 's';
   } else if (!pending.url) {
-    proceed.textContent = 'Checking latest releaseâ€¦';
+    proceed.textContent = 'Checking latest release…';
   } else {
     clearInterval(timer);
     proceed.href = pending.url;
     proceed.removeAttribute('aria-disabled');
-    proceed.textContent = pending.url === latest ? 'View latest GitHub release â†—' : 'Download now â†“';
+    proceed.textContent = pending.url === latest ? 'View latest GitHub release ↗' : 'Download now ↓';
   }
 }
 
