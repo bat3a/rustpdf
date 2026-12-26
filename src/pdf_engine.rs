@@ -3274,8 +3274,23 @@ pub fn sign_pdf_cancellable(
         rotate: 0,
     });
     let (pw, ph) = geom.visual_size();
-    let draw_w = width_pt.max(20.0);
-    let draw_h = draw_w * (h_px as f32 / w_px.max(1) as f32);
+    let aspect = h_px as f32 / w_px.max(1) as f32;
+    let draw_w = width_pt.max(20.0).min(pw).min(ph / aspect);
+    let draw_h = draw_w * aspect;
+
+    // Keep previous signatures intact when signing the same page again.
+    let resources = get_or_create_page_resources(&mut doc, page_id)?;
+    let images = doc.get_dictionary(resources)?
+        .get(b"XObject")
+        .ok()
+        .and_then(|obj| deref_obj(&doc, obj))
+        .and_then(|obj| obj.as_dict().ok());
+    let mut name = b"SigImg".to_vec();
+    let mut suffix = 1;
+    while images.is_some_and(|dict| dict.has(&name)) {
+        name = format!("SigImg{suffix}").into_bytes();
+        suffix += 1;
+    }
     let x = (pw - draw_w).max(0.0) * x_pct.clamp(0.0, 1.0);
     let y = (ph - draw_h).max(0.0) * y_pct.clamp(0.0, 1.0);
 
@@ -3283,7 +3298,7 @@ pub fn sign_pdf_cancellable(
     let ops = vec![
         Operation::new("q", vec![]),
         ctm_to_ops(ctm),
-        Operation::new("Do", vec![Object::Name(b"SigImg".to_vec())]),
+        Operation::new("Do", vec![Object::Name(name.clone())]),
         Operation::new("Q", vec![]),
     ];
     append_isolated_page_content(&mut doc, page_id, ops)?;
@@ -3291,7 +3306,7 @@ pub fn sign_pdf_cancellable(
         &mut doc,
         page_id,
         b"XObject",
-        vec![(b"SigImg".to_vec(), Object::Reference(img_id))],
+        vec![(name, Object::Reference(img_id))],
     )?;
 
     doc.compress();
@@ -4023,6 +4038,7 @@ pub fn pdf_pages_to_images_cancellable(
 }
 
 /// Export every page of a PDF to PNG or JPG images in `output_dir` at the given DPI.
+#[cfg(not(target_os = "android"))]
 pub fn pdf_to_images_cancellable(
     input: &Path,
     output_dir: &Path,
@@ -4735,7 +4751,15 @@ pub fn protect_pdf_aes256_cancellable(
         Arc::new(lopdf::encryption::crypt_filters::Aes256CryptFilter)
             as Arc<dyn lopdf::encryption::crypt_filters::CryptFilter>,
     );
+    #[cfg(not(target_os = "android"))]
     let file_key = generate_random_32_bytes();
+    #[cfg(target_os = "android")]
+    let file_key = {
+        use std::io::Read;
+        let mut bytes = [0u8; 32];
+        File::open("/dev/urandom")?.read_exact(&mut bytes)?;
+        bytes
+    };
 
     let state =
         lopdf::encryption::EncryptionState::try_from(lopdf::encryption::EncryptionVersion::V5 {
@@ -5378,7 +5402,11 @@ pub fn merge_pdfs_with_ranges_cancellable(
             if range_expr.trim().is_empty() {
                 resolved_inputs.push(path.clone());
             } else {
-                let tmp = std::env::temp_dir().join(format!(
+                #[cfg(target_os = "android")]
+                let temp_dir = output.parent().context("Missing output directory")?.to_owned();
+                #[cfg(not(target_os = "android"))]
+                let temp_dir = std::env::temp_dir();
+                let tmp = temp_dir.join(format!(
                     "rustpdf_merge_sub_{}_{}.pdf",
                     TEMP_FILE_COUNTER.fetch_add(1, Ordering::Relaxed),
                     idx

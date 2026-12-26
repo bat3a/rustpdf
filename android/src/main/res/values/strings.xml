@@ -1,0 +1,11 @@
+<resources>
+    <string name="no_preview">%1$s  ·  No preview</string>
+    <string name="preview_count">Page %1$d of %2$d  ·  Pinch to zoom</string>
+    <string name="page_counter">%1$d / %2$d</string>
+    <string name="thumbnail">%1$s%2$d%3$s</string>
+    <string name="rotation_angle">\u0020 ·  %1$d°</string>
+    <string name="selected_page">✓\u0020\u0020</string>
+    <string name="reader_hint">Tap the page to hide controls. Double-tap to zoom.</string>
+    <string name="render_failed">Page unavailable · Tap to retry</string>
+    <string name="signature_width">%1$d pt</string>
+</resources>

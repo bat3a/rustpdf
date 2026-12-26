@@ -1,0 +1,2 @@
+-keep class dev.rustpdf.Engine { native <methods>; }
+-keep enum dev.rustpdf.Tool { *; }
