@@ -471,6 +471,8 @@ const ALL_TOOLS: &[ToolCardMeta] = &[
 ];
 
 pub struct RustPdfApp {
+    #[cfg(windows)]
+    notices: crate::notices::Notices,
     active_tool: Tool,
     history_back: Vec<Tool>,
     history_forward: Vec<Tool>,
@@ -659,6 +661,8 @@ impl Default for RustPdfApp {
         let (lazy_preview_tx, lazy_preview_rx) = mpsc::channel();
         let (file_meta_tx, file_meta_rx) = mpsc::channel();
         Self {
+            #[cfg(windows)]
+            notices: Default::default(),
             active_tool: Tool::Home,
             history_back: Vec::new(),
             history_forward: Vec::new(),
@@ -3225,6 +3229,8 @@ impl eframe::App for RustPdfApp {
     }
 
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        #[cfg(windows)]
+        self.notices.show(ctx);
         // Keep ThemeMode::System synchronized with OS preference
         if self.config.theme_mode == crate::config::ThemeMode::System {
             let sys_dark = ctx
@@ -9070,9 +9076,11 @@ impl RustPdfApp {
                 t,
             ));
             ui.label(theme::type_caption(
-                "All PDF inspection, rendering, and editing execute locally on your device. Zero network requests, zero telemetry, atomic file writes.",
+                "All PDF processing stays on your device. No usage telemetry.",
                 t,
             ));
+            #[cfg(windows)]
+            self.notices.settings(ui);
             ui.add_space(SP_4);
             ui.label(theme::type_muted(
                 format!("Config file: {}", crate::config::config_path().display()),
