@@ -24,7 +24,7 @@ Open a PDF, drag pages into order, then compress the result for email. RustPDF p
 | [Standalone EXE](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/v0.3.0/RustPDF-0.3.0-Standalone-x64.exe) | Running the app directly without installing |
 | [Linux archive](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/v0.2.0/RustPDF-linux-x64.tar.gz) | Ubuntu 24.04 x64. Install `poppler-utils` and `libxkbcommon-x11-0`, extract the archive and run `./rustpdf`. |
 
-The desktop binaries are unsigned. Windows may show a publisher warning. [Check Windows SHA-256 hashes](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/v0.3.0/SHA256SUMS.txt) or [view the latest release](https://github.com/badgujarkunal93-blip/rustpdf/releases/tag/v0.3.0).
+The desktop binaries are unsigned. Windows may show a publisher warning. [Check Windows SHA-256 hashes](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/v0.3.0/SHA256SUMS.txt), [check Linux SHA-256 hashes](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/v0.2.0/SHA256SUMS.txt) or [view the latest release](https://github.com/badgujarkunal93-blip/rustpdf/releases/tag/v0.3.0).
 
 ## What's new in Windows v0.3.0
 
